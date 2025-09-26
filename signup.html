@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up - FitLife</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <section class="signup-form">
+    <h2>Create Your Fitness Profile</h2>
+
+    <form id="userForm">
+      <!-- Firebase Auth Info -->
+      <label for="email">Email:</label><br />
+      <input type="email" id="email" required /><br /><br />
+
+      <label for="password">Password:</label><br />
+      <input type="password" id="password" required /><br /><br />
+
+      <!-- Fitness Info -->
+      <label for="name">Name:</label><br />
+      <input type="text" id="name" required /><br /><br />
+
+      <label for="age">Age:</label><br />
+      <input type="number" id="age" required /><br /><br />
+
+      <label for="height">Height (cm):</label><br />
+      <input type="number" id="height" required /><br /><br />
+
+      <label for="weight">Weight (kg):</label><br />
+      <input type="number" id="weight" required /><br /><br />
+
+      <label for="goal">Fitness Goal:</label><br />
+      <select id="goal" required>
+        <option value="">--Select--</option>
+        <option value="lose">Lose Weight</option>
+        <option value="gain">Gain Muscle</option>
+        <option value="maintain">Maintain Fitness</option>
+      </select><br /><br />
+
+      <button type="submit">Sign Up</button>
+    </form>
+
+    <div id="result" style="margin-top: 20px;"></div>
+  </section>
+
+  <!-- Firebase Auth CDN (Modular Version) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCISqjk1W0Lg_Vg0jg3mM4roNdXGb40w_k",
+      authDomain: "feetlifeproject.firebaseapp.com",
+      projectId: "feetlifeproject",
+      storageBucket: "feetlifeproject.firebasestorage.app",
+      messagingSenderId: "318828442151",
+      appId: "1:318828442151:web:e22747b39e32a95cd55402"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const form = document.getElementById('userForm');
+    const resultDiv = document.getElementById('result');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const name = document.getElementById('name').value;
+      const age = document.getElementById('age').value;
+      const height = document.getElementById('height').value;
+      const weight = document.getElementById('weight').value;
+      const goal = document.getElementById('goal').value;
+
+      try {
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        const user = userCredential.user;
+
+        resultDiv.innerHTML = `
+          <h3>Welcome, ${name}!</h3>
+          <p>Your account has been created: <strong>${email}</strong></p>
+          <p>Goal: <strong>${goal}</strong></p>
+          <ul>
+            <li>Age: ${age}</li>
+            <li>Height: ${height} cm</li>
+            <li>Weight: ${weight} kg</li>
+          </ul>
+        `;
+
+        form.reset();
+      } catch (error) {
+        resultDiv.innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+      }
+    });
+  </script>
+</body>
+</html>
